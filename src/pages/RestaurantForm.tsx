@@ -12,29 +12,32 @@ export default function RestaurantForm() {
         number: '',
         name: '',
         percentage: '',
-        availability: 'ALWAYS'
+        availability: 'ALWAYS',
     });
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+    const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         setMessage(null);
         try {
+            // Backend @RequestBody Restaurant entity expects:
+            // { number, name, percentage, availability }
+            // (No @JsonProperty on Restaurant.java entity fields)
             await createRestaurant({
                 number: Number(formData.number),
                 name: formData.name,
                 percentage: Number(formData.percentage),
                 availability: formData.availability,
-                benefit_percentage: Number(formData.percentage), // Mapping redundancy handled by explicit object construction or interface
-                benefit_availability_policy: formData.availability
             });
             setMessage({ type: 'success', text: 'Restaurant created successfully!' });
-            setTimeout(() => navigate('/'), 1500);
+            setTimeout(() => navigate('/restaurants'), 1500);
         } catch (err: any) {
-            console.error(err);
-            setMessage({ type: 'error', text: 'Failed to create restaurant. ' + (err.response?.data?.message || '') });
+            setMessage({
+                type: 'error',
+                text: 'Failed to create restaurant. ' + (err.response?.data?.message || err.message || ''),
+            });
         } finally {
             setLoading(false);
         }
@@ -45,21 +48,21 @@ export default function RestaurantForm() {
             <Card>
                 <CardHeader>
                     <CardTitle>Onboard New Restaurant</CardTitle>
-                    <CardDescription>Add a restaurant partner to the network.</CardDescription>
+                    <CardDescription>Add a restaurant partner to the rewards network.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleSubmit}>
                     <CardContent className="space-y-4">
                         <Input
                             label="Merchant Number"
                             type="number"
-                            placeholder="1234567890"
+                            placeholder="e.g. 1234567890"
                             value={formData.number}
                             onChange={(e) => setFormData({ ...formData, number: e.target.value })}
                             required
                         />
                         <Input
                             label="Restaurant Name"
-                            placeholder="Tasty Burger"
+                            placeholder="e.g. Tasty Burger"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             required
@@ -68,7 +71,9 @@ export default function RestaurantForm() {
                             label="Benefit Percentage (%)"
                             type="number"
                             step="0.01"
-                            placeholder="10.0"
+                            min="0"
+                            max="100"
+                            placeholder="e.g. 10.0"
                             value={formData.percentage}
                             onChange={(e) => setFormData({ ...formData, percentage: e.target.value })}
                             required
@@ -77,11 +82,10 @@ export default function RestaurantForm() {
                             label="Availability Policy"
                             options={[
                                 { value: 'ALWAYS', label: 'Always Available' },
-                                { value: 'NEVER', label: 'Never Available' }
+                                { value: 'NEVER', label: 'Never Available' },
                             ]}
                             value={formData.availability}
                             onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
-                            required
                         />
                     </CardContent>
                     <CardFooter className="flex flex-col items-start gap-4">

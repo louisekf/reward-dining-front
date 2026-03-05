@@ -1,18 +1,39 @@
-
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { HomeIcon, PlusCircleIcon, UserGroupIcon, BuildingStorefrontIcon, GiftIcon } from '@heroicons/react/24/outline';
+import {
+    HomeIcon,
+    PlusCircleIcon,
+    UserGroupIcon,
+    BuildingStorefrontIcon,
+    GiftIcon,
+    UsersIcon,
+} from '@heroicons/react/24/outline';
 import { clsx } from 'clsx';
 
 const navigation = [
     { name: 'Dashboard', href: '/', icon: HomeIcon },
     { name: 'Dining Reward', href: '/dining', icon: GiftIcon },
-    { name: 'Create Account', href: '/accounts/new', icon: PlusCircleIcon },
+    { name: 'Accounts', href: '/accounts', icon: UsersIcon },
     { name: 'Beneficiaries', href: '/beneficiaries', icon: UserGroupIcon },
+    { name: 'Restaurants', href: '/restaurants', icon: BuildingStorefrontIcon },
+    { name: 'New Account', href: '/accounts/new', icon: PlusCircleIcon },
     { name: 'New Restaurant', href: '/restaurants/new', icon: BuildingStorefrontIcon },
+];
+
+// Visible nav items (the rest are accessible via links within pages)
+const primaryNav = [
+    { name: 'Dashboard', href: '/', icon: HomeIcon },
+    { name: 'Dining Reward', href: '/dining', icon: GiftIcon },
+    { name: 'Accounts', href: '/accounts', icon: UsersIcon },
+    { name: 'Beneficiaries', href: '/beneficiaries', icon: UserGroupIcon },
+    { name: 'Restaurants', href: '/restaurants', icon: BuildingStorefrontIcon },
 ];
 
 export default function Layout() {
     const location = useLocation();
+
+    // Active check: exact for /, prefix for others
+    const isActive = (href: string) =>
+        href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
 
     return (
         <div className="min-h-screen bg-gray-50 flex font-sans">
@@ -26,14 +47,14 @@ export default function Layout() {
                         <h1 className="text-xl font-bold text-gray-900 tracking-tight">Reward Dining</h1>
                     </div>
                     <nav className="flex-1 px-2 py-4 space-y-1">
-                        {navigation.map((item) => {
-                            const isActive = location.pathname === item.href;
+                        {primaryNav.map((item) => {
+                            const active = isActive(item.href);
                             return (
                                 <Link
                                     key={item.name}
                                     to={item.href}
                                     className={clsx(
-                                        isActive
+                                        active
                                             ? 'bg-indigo-50 text-indigo-600'
                                             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
                                         'group flex items-center px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200'
@@ -41,7 +62,7 @@ export default function Layout() {
                                 >
                                     <item.icon
                                         className={clsx(
-                                            isActive ? 'text-indigo-600' : 'text-gray-400 group-hover:text-gray-500',
+                                            active ? 'text-indigo-600' : 'text-gray-400 group-hover:text-gray-500',
                                             'mr-3 flex-shrink-0 h-5 w-5'
                                         )}
                                         aria-hidden="true"
@@ -53,17 +74,15 @@ export default function Layout() {
                     </nav>
                 </div>
                 <div className="flex-shrink-0 flex border-t border-gray-200 p-4">
-                    <div className="flex items-center">
-                        <div>
-                            <p className="text-xs font-medium text-gray-500">Plan Epargne Restaurant</p>
-                            <p className="text-xs text-gray-400">Microservices Demo</p>
-                        </div>
+                    <div>
+                        <p className="text-xs font-medium text-gray-500">Plan Epargne Restaurant</p>
+                        <p className="text-xs text-gray-400">Microservices Demo</p>
                     </div>
                 </div>
             </div>
 
             {/* Main content */}
-            <div className="flex flex-col flex-1 md:pl-64 transition-all duration-300">
+            <div className="flex flex-col flex-1 md:pl-64">
                 <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
                     <Outlet />
                 </main>
